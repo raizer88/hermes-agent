@@ -57,16 +57,35 @@ export async function resolvePublishedLauncherInstall(
  *
  * A runtime this launch installed is always used. Skipping it would send the
  * post-install re-resolve (and every later resolve) back to the installer.
+ *
+ * A light (remote-only) artifact has no local runtime by definition, so the
+ * flag is always in effect there: an installation already present on the
+ * machine must never be adopted.
  */
-export function createInstalledRuntimeGate(env: NodeJS.ProcessEnv, log: (message: string) => void) {
+import { INSTALL_STAMP, type InstallStamp } from './install-stamp'
+
+export function createInstalledRuntimeGate(
+  env: NodeJS.ProcessEnv,
+  log: (message: string) => void,
+  stamp: Readonly<InstallStamp> | null = INSTALL_STAMP
+) {
   let installedThisLaunch = false
-  const skipsInstalled = () => env.HERMES_DESKTOP_IGNORE_EXISTING === '1' && !installedThisLaunch
+  const remoteOnly = stamp?.payload === 'light'
+  // A light (remote-only) artifact has no local runtime by definition, so
+  // HERMES_DESKTOP_IGNORE_EXISTING is always in effect there. A runtime this
+  // launch installed stays usable (afterInstall clears the exemption).
+  const skipsInstalled = () =>
+    !installedThisLaunch && (remoteOnly || env.HERMES_DESKTOP_IGNORE_EXISTING === '1')
 
   return {
     /** The ACTIVE_HERMES_ROOT rung: probe the installed runtime unless the flag skips it. */
     async resolve<T>(root: string, probe: () => Promise<T | null>): Promise<T | null> {
       if (skipsInstalled()) {
-        log(`[bootstrap] HERMES_DESKTOP_IGNORE_EXISTING=1; skipping the installed runtime at ${root}`)
+        log(
+          remoteOnly
+            ? `[bootstrap] remote-only artifact; skipping the installed runtime at ${root}`
+            : `[bootstrap] HERMES_DESKTOP_IGNORE_EXISTING=1; skipping the installed runtime at ${root}`
+        )
 
         return null
       }
