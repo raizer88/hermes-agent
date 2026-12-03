@@ -175,7 +175,7 @@ PR workflow: `CONTRIBUTING.md` (maintainers: the `hermes-agent-dev` skill, not s
 
 Everything above describes upstream. This repository is a personal fork whose only
 build product is the desktop **`light`** (remote-only) variant, from branch
-`remote-only`, based on upstream **v0.23.2** (`ae2a81ccc0`). Nothing below applies
+`remote-only`, based on upstream **v0.23.6** (`a6d60eda2a`). Nothing below applies
 to upstream's release lanes: no payload, no installer, no signed artifact.
 
 ### What the build produces
@@ -275,7 +275,13 @@ shortcut at the new exe.
 - `project.version` in `pyproject.toml` is what a `--commit` build reports
   (`scripts/releases/commit_build.py::version_at`). Number it from the upstream
   base and amend it on every rebase: at `0.0.0` every release looks newer and the
-  About banner never turns off.
+  About banner never turns off. Write the file **without a BOM**: `tomllib`
+  rejects one with `Invalid statement (at line 1, column 1)` mid-build.
+- On a rebase, expect a conflict in `apps/desktop/electron/backend-resolution.ts`:
+  upstream v0.23.6 folded the skip condition into a `skipsInstalled()` helper.
+  Resolve by extending that helper (`!installedThisLaunch && (remoteOnly || env.HERMES_DESKTOP_IGNORE_EXISTING === '1')`)
+  and keeping the single `log(...)` that names the reason; `refuseUnconfirmed()`
+  reads the same helper.
 
 Report the commit you built, the stamp fields and the log lines, plus anything you
 could not verify. Do not claim "built and working" without the stamp and the boot

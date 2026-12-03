@@ -27,9 +27,18 @@ In practice this build:
 The agent runs elsewhere (in my case on a Raspberry Pi gateway); the desktop is
 just the UI.
 
+## Supported upstream version
+
+**`v0.23.6`** (`a6d60eda2a`). The branch `remote-only` is rebased onto that
+release and it is the only one this fork is tested against: the built app
+reports it as its version (`resources/install-stamp.json` > `baseVersion`).
+A newer upstream release is not supported until this patch series is rebased
+onto it and the artifact is rebuilt and smoke-tested; an older one is not
+supported either, because the patches are written against the current tag.
+
 ## Changes from upstream
 
-Base: upstream `v0.23.2` (`ae2a81ccc0`).
+Base: upstream `v0.23.6` (`a6d60eda2a`) — see *Supported upstream version* above.
 Branch: `remote-only`. All changes live in `apps/desktop/electron/` plus the
 build driver; the core Python and `gateway/` are untouched.
 Rebased onto each new upstream release: the patch set is additive and touches
@@ -53,11 +62,11 @@ The built artifact declares itself in `resources/install-stamp.json`:
 
 ```json
 {
-  "commit": "9b1e875feeafa7f8262f15a863a097ade4571fac",
+  "commit": "<full 40-character commit the build was made from>",
   "dirty": false,
   "payload": "light",
-  "baseVersion": "0.23.2",
-  "displayVersion": "0.23.2",
+  "baseVersion": "0.23.6",
+  "displayVersion": "0.23.6",
   "updateMechanism": "external"
 }
 ```
@@ -106,7 +115,7 @@ Electron runtime, ~426 MB). Output:
 apps\desktop\release\win-unpacked\hermes-light-<short-sha>.exe
 ```
 
-For the current build that is `hermes-light-9b1e875.exe` (about 235 MB).
+For a build made from commit `<short-sha>` that is `hermes-light-<short-sha>.exe` (about 246 MB).
 
 It is **portable**: launch it from the folder. Nothing is installed and nothing
 is signed, so Windows SmartScreen will warn on first launch. The build asks
